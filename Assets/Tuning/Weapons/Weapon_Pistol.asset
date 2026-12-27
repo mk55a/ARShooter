@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73edd772faa63094c85df7ac790f979d, type: 3}
+  m_Name: Weapon_Pistol
+  m_EditorClassIdentifier: Game.Runtime::ARShooter.Weapons.WeaponDefinition
+  _displayName: PISTOL
+  _tagline: One tap, one shot. Hits twice as hard
+  _picture: {fileID: 2800000, guid: 4e8f5d75b20d9234c85e9ed4164e8f3e, type: 3}
+  _fireMode: 1
+  _roundsPerMinute: 400
+  _magazineSize: 12
+  _reloadSeconds: 1.2
+  _autoReload: 1
+  _damage: 20
+  _range: 40
+  _baseSpreadDegrees: 0.2
+  _bloomPerShotDegrees: 0.6
+  _maxBloomDegrees: 2.5
+  _bloomRecoveryRate: 6
+  _recoilImpulse: 0.6
+  _recoilRecoveryRate: 10
+  _recoilKickBack: 0.025
+  _recoilClimbDegrees: 8
+  _tracerSpeed: 120
+  _impactSparks: 8
+  _muzzleFlashSize: 0.05
+  _fireClip: {fileID: 0}
+  _reloadClip: {fileID: 0}
+  _dryFireClip: {fileID: 0}

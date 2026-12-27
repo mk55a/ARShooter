@@ -1,0 +1,30 @@
+/* Shared by the HUD and the menu. Reference resolution 1920x1080 (landscape), matched on height.
+   Cyan = you, orange = whatever shoots at you. */
+
+.screen {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    color: rgb(242, 250, 253);
+    -unity-font-definition: url("Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.hidden { display: none; }
+
+.fill {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+}
+
+.number { -unity-font-definition: url("Fonts/SairaSemiCondensed-ExtraBold.ttf"); }
+
+Label { margin: 0; padding: 0; }
+
+/* A button without Unity's default look */
+.bare {
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(242, 250, 253);
+}

@@ -1,0 +1,56 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:ar="ARShooter.UI" editor-extension-mode="False">
+    <Style src="Hud.uss" />
+    <ui:VisualElement name="hud" class="screen hidden" picking-mode="Ignore">
+        <ar:HitIndicator name="hit" class="screen" picking-mode="Ignore" />
+
+        <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore">
+            <ui:VisualElement class="cross cross--top" picking-mode="Ignore" />
+            <ui:VisualElement class="cross cross--bottom" picking-mode="Ignore" />
+            <ui:VisualElement class="cross cross--left" picking-mode="Ignore" />
+            <ui:VisualElement class="cross cross--right" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:Button name="ammo-plate" class="bare ammo-plate">
+            <ui:VisualElement class="ammo-box" picking-mode="Ignore">
+                <ar:CutPlate class="fill" picking-mode="Ignore" />
+                <ui:VisualElement class="ammo-row" picking-mode="Ignore">
+                    <ui:Label name="ammo" class="ammo" picking-mode="Ignore" text="30" />
+                    <ui:Label class="ammo-of" picking-mode="Ignore" text="of" />
+                    <ui:Label name="ammo-max" class="ammo-of" picking-mode="Ignore" text="30" />
+                </ui:VisualElement>
+                <ui:VisualElement class="ammo-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="ammo-fill" class="ammo-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ar:LeaderLine class="leader" picking-mode="Ignore" />
+        </ui:Button>
+
+        <ui:VisualElement name="safe" class="screen" picking-mode="Ignore">
+            <ui:VisualElement name="health-plate" class="health-plate hidden" picking-mode="Ignore">
+                <ar:CutPlate class="fill" picking-mode="Ignore" />
+                <ui:Label name="health" class="health" picking-mode="Ignore" text="100" />
+                <ui:VisualElement name="health-parts" class="health-parts" picking-mode="Ignore">
+                    <ui:VisualElement class="health-part" picking-mode="Ignore" />
+                    <ui:VisualElement class="health-part" picking-mode="Ignore" />
+                    <ui:VisualElement class="health-part" picking-mode="Ignore" />
+                    <ui:VisualElement class="health-part" picking-mode="Ignore" />
+                    <ui:VisualElement class="health-part" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="line line--top" picking-mode="Ignore">
+                <ui:VisualElement name="status-plate" class="message hidden" picking-mode="Ignore">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:Label name="status" class="message-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="line line--prompt" picking-mode="Ignore">
+                <ui:Button name="prompt" class="bare message hidden">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:Label name="prompt-text" class="message-text" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

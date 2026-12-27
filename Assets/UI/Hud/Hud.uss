@@ -1,0 +1,127 @@
+@import url("../Shared.uss");
+
+/* Crosshair: a box at screen centre; its ticks sit on the edges, so resizing the box opens it up. */
+.crosshair {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 28px; height: 28px;
+    translate: -50% -50%;
+}
+
+.cross {
+    position: absolute;
+    background-color: rgb(242, 250, 253);
+    border-color: rgba(0, 0, 0, 0.55);
+    border-width: 1px;
+}
+
+.cross--top    { width: 6px;  height: 18px; left: 50%; top: 0;    translate: -50% -100%; }
+.cross--bottom { width: 6px;  height: 18px; left: 50%; bottom: 0; translate: -50% 100%; }
+.cross--left   { width: 18px; height: 6px;  top: 50%;  left: 0;   translate: -100% -50%; }
+.cross--right  { width: 18px; height: 6px;  top: 50%;  right: 0;  translate: 100% -50%; }
+
+/* Ammo: its bottom right end is the point on the gun it is attached to */
+.ammo-plate {
+    position: absolute;
+    flex-direction: row;
+    align-items: flex-start;
+    translate: -100% -100%;
+}
+
+.ammo-box {
+    width: 300px;
+    height: 152px;
+    padding: 10px 26px 0 26px;
+    margin-bottom: 40px;
+}
+
+.leader {
+    width: 110px;
+    height: 130px;
+    margin-top: 62px;
+}
+
+.ammo-row {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.ammo {
+    -unity-font-definition: url("../Fonts/SairaSemiCondensed-ExtraBold.ttf");
+    font-size: 84px;
+    height: 100px;
+    -unity-text-align: lower-left;
+}
+
+.ammo-of {
+    font-size: 46px;
+    margin-left: 12px;
+    margin-bottom: 14px;
+    color: rgb(197, 219, 228);
+}
+
+.ammo-bar {
+    width: 210px;
+    height: 10px;
+    margin-top: 8px;
+    background-color: rgba(127, 220, 255, 0.22);
+}
+
+.ammo-fill {
+    width: 100%;
+    height: 100%;
+    background-color: rgb(127, 220, 255);
+}
+
+.ammo--low .ammo { color: rgb(255, 178, 122); }
+.ammo--low .ammo-fill { background-color: rgb(255, 122, 46); }
+
+/* Health: only shown for a few seconds after a hit */
+.health-plate {
+    position: absolute;
+    left: 56px;
+    top: 48px;
+    height: 104px;
+    padding: 0 48px 0 28px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.health {
+    -unity-font-definition: url("../Fonts/SairaSemiCondensed-ExtraBold.ttf");
+    font-size: 68px;
+    min-width: 128px;
+}
+
+.health-parts { flex-direction: row; }
+
+.health-part {
+    width: 48px;
+    height: 24px;
+    margin-left: 8px;
+    background-color: rgb(127, 220, 255);
+}
+
+.health-part--just-lost { background-color: rgb(255, 122, 46); }
+.health-part--lost { background-color: rgba(127, 220, 255, 0.22); }
+
+/* Messages */
+.line {
+    position: absolute;
+    left: 0; right: 0;
+    align-items: center;
+}
+
+.line--top { top: 48px; }
+.line--prompt { bottom: 56px; }
+
+.message {
+    height: 104px;
+    padding: 0 48px;
+    justify-content: center;
+}
+
+.message-text {
+    font-size: 54px;
+    white-space: nowrap;
+}

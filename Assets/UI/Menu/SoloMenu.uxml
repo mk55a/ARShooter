@@ -1,0 +1,192 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:ar="ARShooter.UI" editor-extension-mode="False">
+    <Style src="SoloMenu.uss" />
+    <ui:VisualElement name="scan" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="scan-safe" class="screen" picking-mode="Ignore">
+            <ui:VisualElement class="scan-top" picking-mode="Ignore">
+                <ui:VisualElement name="scan-coach-0" class="scan-plate" picking-mode="Ignore">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:VisualElement class="scan-picture scan-picture--floor" picking-mode="Ignore" />
+                    <ui:VisualElement picking-mode="Ignore">
+                        <ui:Label class="scan-title" text="Point at a clear bit of floor" picking-mode="Ignore" />
+                        <ui:Label class="scan-line" text="Stand back a little and tilt the phone down" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="scan-coach-1" class="scan-plate hidden" picking-mode="Ignore">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:VisualElement class="scan-picture scan-picture--step" picking-mode="Ignore" />
+                    <ui:VisualElement picking-mode="Ignore">
+                        <ui:Label class="scan-title" text="Now step slowly side to side" picking-mode="Ignore" />
+                        <ui:Label class="scan-line" text="Walk it. Turning on the spot doesn’t help." picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="scan-coach-2" class="scan-plate hidden" picking-mode="Ignore">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:VisualElement class="scan-picture scan-picture--details" picking-mode="Ignore" />
+                    <ui:VisualElement picking-mode="Ignore">
+                        <ui:Label class="scan-title" text="Look at something busy" picking-mode="Ignore" />
+                        <ui:Label class="scan-line" text="Books, posters. Not mirrors or blank walls." picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="scan-help-1" class="scan-plate hidden" picking-mode="Ignore">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:VisualElement class="scan-warning" picking-mode="Ignore" />
+                    <ui:VisualElement picking-mode="Ignore">
+                        <ui:Label class="scan-title" text="Slow down" picking-mode="Ignore" />
+                        <ui:Label class="scan-line" text="The picture is a blur, so the phone lost its place" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="scan-help-2" class="scan-plate hidden" picking-mode="Ignore">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:VisualElement class="scan-warning" picking-mode="Ignore" />
+                    <ui:VisualElement picking-mode="Ignore">
+                        <ui:Label class="scan-title" text="Turn on a light" picking-mode="Ignore" />
+                        <ui:Label class="scan-line" text="It’s too dark for the camera to see details" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="scan-help-3" class="scan-plate hidden" picking-mode="Ignore">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:VisualElement class="scan-warning" picking-mode="Ignore" />
+                    <ui:VisualElement picking-mode="Ignore">
+                        <ui:Label class="scan-title" text="Too plain here" picking-mode="Ignore" />
+                        <ui:Label class="scan-line" text="Turn to a shelf, a poster or the floor" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="scan-unsupported" class="scan-plate hidden" picking-mode="Ignore">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:VisualElement class="scan-warning" picking-mode="Ignore" />
+                    <ui:VisualElement picking-mode="Ignore">
+                        <ui:Label class="scan-title" text="This phone can’t run AR" picking-mode="Ignore" />
+                        <ui:Label class="scan-line" text="It has no ARCore support" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="scan-done" class="scan-plate scan-plate--done hidden" picking-mode="Ignore">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:Label class="scan-title scan-title--done" text="That’s enough" picking-mode="Ignore" />
+                    <ui:Label name="scan-done-floor" class="scan-line" text="The rest doesn’t need to turn blue.&#10;Your phone keeps learning the room while you play." picking-mode="Ignore" />
+                    <ui:Label name="scan-done-nofloor" class="scan-line hidden" text="No floor found yet, but you can play.&#10;Your phone keeps looking for it." picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="scan-steps" picking-mode="Ignore">
+                <ar:CutPlate class="fill" picking-mode="Ignore" />
+                <ui:VisualElement name="scan-step-0" class="scan-step" picking-mode="Ignore">
+                    <ui:Label class="scan-step-name" text="Floor" picking-mode="Ignore" />
+                    <ui:VisualElement class="scan-bar" picking-mode="Ignore"><ui:VisualElement name="scan-fill-0" class="scan-fill" picking-mode="Ignore" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="scan-step-1" class="scan-step" picking-mode="Ignore">
+                    <ui:Label class="scan-step-name" text="Sidestep" picking-mode="Ignore" />
+                    <ui:VisualElement class="scan-bar" picking-mode="Ignore"><ui:VisualElement name="scan-fill-1" class="scan-fill" picking-mode="Ignore" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="scan-step-2" class="scan-step" picking-mode="Ignore">
+                    <ui:Label class="scan-step-name" text="Details" picking-mode="Ignore" />
+                    <ui:VisualElement class="scan-bar" picking-mode="Ignore"><ui:VisualElement name="scan-fill-2" class="scan-fill" picking-mode="Ignore" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="scan-note-patch" class="scan-note" picking-mode="Ignore">
+                <ar:CutPlate class="fill" picking-mode="Ignore" />
+                <ui:Label class="scan-note-text" text="One blue patch is enough. You don’t need the whole room." picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="scan-note-dots" class="scan-note hidden" picking-mode="Ignore">
+                <ar:CutPlate class="fill" picking-mode="Ignore" />
+                <ui:Label class="scan-note-text" text="Dots are details the phone will remember." picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="scan-done-buttons" class="scan-buttons hidden" picking-mode="Ignore">
+                <ui:Button name="scan-next" class="bare main-button">
+                    <ar:CutPlate class="fill" fill="#7FDCFFFF" picking-mode="Ignore" />
+                    <ui:Label class="main-button-text" text="Continue" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="scan-why-open" class="bare main-button main-button--second">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:Label class="main-button-text main-button-text--second" text="Why is that enough?" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:Button name="scan-skip" class="bare scan-skip hidden">
+                <ar:CutPlate class="fill" picking-mode="Ignore" />
+                <ui:Label class="scan-skip-text" text="Skip" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+        <ui:VisualElement name="scan-why" class="screen screen--solid hidden">
+            <ui:VisualElement name="scan-why-safe" class="screen between between--left" picking-mode="Ignore">
+                <ui:Label class="title" text="Your phone needs its place, not a copy of the room" picking-mode="Ignore" />
+                <ui:VisualElement class="row" picking-mode="Ignore">
+                <ui:VisualElement class="why" picking-mode="Ignore">
+                    <ui:VisualElement class="why-picture scan-picture--floor" picking-mode="Ignore" />
+                    <ui:Label class="why-title" text="The floor sets the ground" picking-mode="Ignore" />
+                    <ui:Label class="why-line" text="Now it knows where the ground is and how high you hold the phone." picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="why" picking-mode="Ignore">
+                    <ui:VisualElement class="why-picture scan-picture--step" picking-mode="Ignore" />
+                    <ui:Label class="why-title" text="Stepping gives distance" picking-mode="Ignore" />
+                    <ui:Label class="why-line" text="Two views from two places show what is near and what is far." picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="why" picking-mode="Ignore">
+                    <ui:VisualElement class="why-picture scan-picture--details" picking-mode="Ignore" />
+                    <ui:Label class="why-title" text="Details are landmarks" picking-mode="Ignore" />
+                    <ui:Label class="why-line" text="It watches them to work out where you moved. Blank walls give it nothing to watch." picking-mode="Ignore" />
+                </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="scan-why-close" class="bare main-button">
+                    <ar:CutPlate class="fill" fill="#7FDCFFFF" picking-mode="Ignore" />
+                    <ui:Label class="main-button-text" text="Got it" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
+    <ui:VisualElement name="moves" class="screen screen--solid hidden">
+        <ui:VisualElement name="moves-safe" class="screen between" picking-mode="Ignore">
+            <ui:Label class="title" text="Your body is the controller" picking-mode="Ignore" />
+            <ui:VisualElement class="row" picking-mode="Ignore">
+                <ui:VisualElement class="move" picking-mode="Ignore">
+                    <ui:VisualElement class="move-picture move-picture--0" picking-mode="Ignore" />
+                    <ui:Label class="move-name" text="Point" picking-mode="Ignore" />
+                    <ui:Label class="move-line" text="Tap or hold to fire" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="move" picking-mode="Ignore">
+                    <ui:VisualElement class="move-picture move-picture--1" picking-mode="Ignore" />
+                    <ui:Label class="move-name" text="Tilt down" picking-mode="Ignore" />
+                    <ui:Label class="move-line" text="Reload, then raise" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="move" picking-mode="Ignore">
+                    <ui:VisualElement class="move-picture move-picture--2" picking-mode="Ignore" />
+                    <ui:Label class="move-name" text="Duck" picking-mode="Ignore" />
+                    <ui:Label class="move-line" text="Furniture stops shots" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="move" picking-mode="Ignore">
+                    <ui:VisualElement class="move-picture move-picture--3" picking-mode="Ignore" />
+                    <ui:Label class="move-name" text="Step aside" picking-mode="Ignore" />
+                    <ui:Label class="move-line" text="You can dodge shots" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Button name="moves-next" class="bare main-button">
+                <ar:CutPlate class="fill" fill="#7FDCFFFF" picking-mode="Ignore" />
+                <ui:Label class="main-button-text" text="Choose a gun" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
+    <ui:VisualElement name="guns" class="screen screen--dim hidden">
+        <ui:VisualElement name="guns-safe" class="screen between" picking-mode="Ignore">
+            <ui:Label class="title" text="Tap the gun you want" picking-mode="Ignore" />
+            <ui:VisualElement class="row row--guns" picking-mode="Ignore">
+                <ui:Button name="gun-0" class="bare gun-card">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:VisualElement name="gun-picture" class="gun-picture" picking-mode="Ignore" />
+                    <ui:VisualElement class="gun-head" picking-mode="Ignore">
+                        <ui:Label name="gun-name" class="gun-name" picking-mode="Ignore" />
+                        <ui:Label name="gun-shots" class="gun-shots" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label name="gun-line" class="gun-line" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="gun-1" class="bare gun-card">
+                    <ar:CutPlate class="fill" picking-mode="Ignore" />
+                    <ui:VisualElement name="gun-picture" class="gun-picture" picking-mode="Ignore" />
+                    <ui:VisualElement class="gun-head" picking-mode="Ignore">
+                        <ui:Label name="gun-name" class="gun-name" picking-mode="Ignore" />
+                        <ui:Label name="gun-shots" class="gun-shots" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label name="gun-line" class="gun-line" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

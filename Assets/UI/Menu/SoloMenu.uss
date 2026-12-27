@@ -1,0 +1,175 @@
+@import url("../Shared.uss");
+
+.screen--solid { background-color: rgb(15, 29, 37); }
+.screen--dim { background-color: rgba(5, 16, 23, 0.45); }
+
+.between {
+    padding: 56px 88px;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.title { font-size: 78px; }
+
+.line-text {
+    font-size: 50px;
+    color: rgb(197, 219, 228);
+}
+
+.between--left { align-items: flex-start; }
+
+/* Scan */
+.scan-top {
+    position: absolute;
+    left: 78px; top: 60px;
+}
+
+.scan-plate {
+    flex-direction: row;
+    align-items: center;
+    padding: 28px 78px 28px 40px;
+}
+
+.scan-plate--done {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 88px 36px 50px;
+}
+
+.scan-picture { margin-right: 48px; -unity-background-scale-mode: scale-to-fit; width: 370px; height: 280px; }
+.scan-picture--floor { background-image: url("../../Art/Pictures/Guide_Floor.png"); }
+.scan-picture--step { background-image: url("../../Art/Pictures/Guide_Step.png"); }
+.scan-picture--details { background-image: url("../../Art/Pictures/Guide_Details.png"); }
+#scan-coach-2 .scan-picture { width: 444px; height: 200px; }
+
+.scan-warning {
+    width: 122px;
+    height: 122px;
+    margin-right: 44px;
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("../../Art/Pictures/Guide_Warning.png");
+}
+
+.scan-title { font-size: 82px; }
+.scan-title--done { font-size: 100px; }
+.scan-line { font-size: 54px; color: rgb(197, 219, 228); }
+
+.scan-steps {
+    position: absolute;
+    right: 78px; top: 60px;
+    width: 570px;
+    padding: 24px 38px 34px 38px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.scan-step { width: 30.5%; }
+.scan-step-name { font-size: 46px; color: rgb(169, 235, 255); }
+.scan-step--now .scan-step-name { color: rgb(242, 250, 253); }
+.scan-bar { height: 14px; margin-top: 12px; background-color: rgba(185, 211, 222, 0.28); }
+.scan-fill { height: 14px; width: 0; background-color: rgb(127, 220, 255); }
+
+.scan-note {
+    position: absolute;
+    left: 78px; bottom: 60px;
+    padding: 18px 66px 22px 38px;
+}
+
+.scan-note-text { font-size: 54px; color: rgb(169, 235, 255); }
+
+.scan-skip {
+    position: absolute;
+    right: 78px; bottom: 60px;
+    height: 134px;
+    padding: 0 62px;
+    justify-content: center;
+}
+
+.scan-skip:active { opacity: 0.7; }
+.scan-skip-text { font-size: 54px; }
+
+.scan-buttons {
+    position: absolute;
+    left: 78px; bottom: 60px;
+    flex-direction: row;
+}
+
+.main-button--second { margin-left: 38px; padding: 0 72px 0 60px; }
+.main-button--second .main-button-text--second { color: rgb(242, 250, 253); }
+
+.why { width: 30.5%; }
+.why-picture { width: 440px; height: 330px; margin-right: 0; -unity-background-scale-mode: scale-to-fit; }
+.why-title { font-size: 68px; margin-top: 14px; }
+.why-line { font-size: 50px; color: rgb(197, 219, 228); white-space: normal; }
+
+.main-button {
+    height: 136px;
+    padding: 0 84px;
+    justify-content: center;
+}
+
+.main-button-text {
+    font-size: 58px;
+    color: rgb(4, 32, 44);
+}
+
+.main-button:active { opacity: 0.7; }
+
+.row {
+    flex-direction: row;
+    align-self: stretch;
+    justify-content: space-between;
+}
+
+.row--guns {
+    flex-grow: 1;
+    margin-top: 36px;
+}
+
+/* Moves */
+.move {
+    width: 23.5%;
+    align-items: flex-start;
+}
+
+.move-picture {
+    width: 432px;
+    height: 480px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.move-picture--0 { background-image: url("../../Art/Pictures/Move_0.png"); }
+.move-picture--1 { background-image: url("../../Art/Pictures/Move_1.png"); }
+.move-picture--2 { background-image: url("../../Art/Pictures/Move_2.png"); }
+.move-picture--3 { background-image: url("../../Art/Pictures/Move_3.png"); }
+
+.move-name { font-size: 58px; margin-top: 12px; }
+
+.move-line {
+    font-size: 44px;
+    color: rgb(197, 219, 228);
+}
+
+/* Guns */
+.gun-card {
+    width: 48.5%;
+    padding: 24px 48px 40px 48px;
+    align-items: stretch;
+}
+
+.gun-card:active { opacity: 0.7; }
+
+.gun-picture {
+    flex-grow: 1;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.gun-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.gun-name { font-size: 84px; -unity-font-definition: url("../Fonts/SairaSemiCondensed-ExtraBold.ttf"); }
+.gun-shots { font-size: 50px; margin-bottom: 14px; color: rgb(169, 235, 255); }
+.gun-line { font-size: 48px; color: rgb(197, 219, 228); -unity-text-align: upper-left; }
