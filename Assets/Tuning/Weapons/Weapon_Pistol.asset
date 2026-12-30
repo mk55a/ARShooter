@@ -30,9 +30,17 @@ MonoBehaviour:
   _recoilRecoveryRate: 10
   _recoilKickBack: 0.025
   _recoilClimbDegrees: 8
+  _climbPerShotDegrees: 2.4
+  _driftPerShotDegrees: 0.5
+  _maxClimbDegrees: 6
+  _climbRecoveryRate: 7
+  _patternResetSeconds: 0.3
+  _buzzMilliseconds: 24
+  _buzzStrength: 0.85
   _tracerSpeed: 120
   _impactSparks: 8
   _muzzleFlashSize: 0.05
-  _fireClip: {fileID: 0}
-  _reloadClip: {fileID: 0}
-  _dryFireClip: {fileID: 0}
+  _fireClip: {fileID: 8300000, guid: 483f320509dfcd5498db79fff7e5b60a, type: 3}
+  _reloadClip: {fileID: 8300000, guid: 2b6349323ec26064cbb3dd238877087f, type: 3}
+  _magazineInClip: {fileID: 8300000, guid: da5fd20efa9a1c341b1970b8711ba76f, type: 3}
+  _dryFireClip: {fileID: 8300000, guid: 537dc0f33b7b13e4d86f99d98487c23a, type: 3}

@@ -47,6 +47,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::ARShooter.Targets.PracticeTarget
   _tuning: {fileID: 11400000, guid: 94684df5594af134fa700b00ddf1edd5, type: 2}
+  _feel: {fileID: 11400000, guid: ad74866fad347f34aaf472882cb9db3d, type: 2}
   _body: {fileID: 3186491836752140975}
   _ring: {fileID: 1183672530231930665}
   _bolt: {fileID: 3025666379080941226}

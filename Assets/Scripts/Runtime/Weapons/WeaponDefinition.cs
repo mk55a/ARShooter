@@ -9,7 +9,7 @@ namespace ARShooter.Weapons
     /// <see cref="IWeaponSettings"/>.
     /// </summary>
     [CreateAssetMenu(menuName = "ARShooter/Weapon Definition", fileName = "Weapon_New")]
-    public sealed class WeaponDefinition : ScriptableObject, IWeaponSettings
+    public sealed class WeaponDefinition : ScriptableObject, IWeaponSettings, IRecoilSettings
     {
         [Header("Identity")]
         [Tooltip("Name shown on the HUD.")]
@@ -70,6 +70,28 @@ namespace ARShooter.Weapons
         [Tooltip("At full kick, how far the muzzle tips up, in degrees.")]
         [SerializeField, Min(0f)] private float _recoilClimbDegrees = 5f;
 
+        [Header("Recoil (moves your aim)")]
+        [Tooltip("Degrees each shot pushes your aim up. You pull the phone down against it.")]
+        [SerializeField, Min(0f)] private float _climbPerShotDegrees = 0.8f;
+
+        [Tooltip("Most degrees one shot pushes your aim to a side.")]
+        [SerializeField, Min(0f)] private float _driftPerShotDegrees = 0.3f;
+
+        [Tooltip("Your aim is never pushed further than this from the middle of the screen, in degrees.")]
+        [SerializeField, Min(0f)] private float _maxClimbDegrees = 6f;
+
+        [Tooltip("How fast your aim settles back (1/s). Higher = recovers faster.")]
+        [SerializeField, Min(0f)] private float _climbRecoveryRate = 4.5f;
+
+        [Tooltip("Seconds without a shot after which the recoil pattern starts again from its first shot.")]
+        [SerializeField, Min(0f)] private float _patternResetSeconds = 0.3f;
+
+        [Tooltip("Length of the buzz you feel for each shot, in milliseconds. 0 = no buzz.")]
+        [SerializeField, Range(0, 100)] private int _buzzMilliseconds = 14;
+
+        [Tooltip("Strength of the buzz. Some phones only know on and off.")]
+        [SerializeField, Range(0f, 1f)] private float _buzzStrength = 0.5f;
+
         [Header("Effects")]
         [Tooltip("Speed of the visible bullet streak, in m/s. Only looks; the hit itself is instant.")]
         [SerializeField, Min(1f)] private float _tracerSpeed = 120f;
@@ -82,7 +104,10 @@ namespace ARShooter.Weapons
 
         [Header("Audio (optional)")]
         [SerializeField] private AudioClip _fireClip;
+        [Tooltip("The magazine drops out, or a reload on a timer starts.")]
         [SerializeField] private AudioClip _reloadClip;
+        [Tooltip("The new magazine clicks in.")]
+        [SerializeField] private AudioClip _magazineInClip;
         [SerializeField] private AudioClip _dryFireClip;
 
         public string DisplayName => _displayName;
@@ -103,11 +128,19 @@ namespace ARShooter.Weapons
         public float RecoilRecoveryRate => _recoilRecoveryRate;
         public float RecoilKickBack => _recoilKickBack;
         public float RecoilClimbDegrees => _recoilClimbDegrees;
+        public float ClimbPerShotDegrees => _climbPerShotDegrees;
+        public float DriftPerShotDegrees => _driftPerShotDegrees;
+        public float MaxClimbDegrees => _maxClimbDegrees;
+        public float ClimbRecoveryRate => _climbRecoveryRate;
+        public float PatternResetSeconds => _patternResetSeconds;
+        public int BuzzMilliseconds => _buzzMilliseconds;
+        public float BuzzStrength => _buzzStrength;
         public float TracerSpeed => _tracerSpeed;
         public int ImpactSparks => _impactSparks;
         public float MuzzleFlashSize => _muzzleFlashSize;
         public AudioClip FireClip => _fireClip;
         public AudioClip ReloadClip => _reloadClip;
+        public AudioClip MagazineInClip => _magazineInClip;
         public AudioClip DryFireClip => _dryFireClip;
     }
 }

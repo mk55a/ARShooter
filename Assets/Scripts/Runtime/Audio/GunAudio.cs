@@ -32,6 +32,7 @@ namespace ARShooter.Audio
             _readout.Fired += OnFired;
             _readout.ReloadStarted += OnReload;
             _readout.MagazineEjected += OnReload;
+            _readout.MagazineInserted += OnMagazineIn;
             _readout.DryFired += OnDryFire;
         }
 
@@ -41,6 +42,7 @@ namespace ARShooter.Audio
             _readout.Fired -= OnFired;
             _readout.ReloadStarted -= OnReload;
             _readout.MagazineEjected -= OnReload;
+            _readout.MagazineInserted -= OnMagazineIn;
             _readout.DryFired -= OnDryFire;
         }
 
@@ -52,6 +54,8 @@ namespace ARShooter.Audio
         }
 
         private void OnReload() => Play(_readout.Current.ReloadClip);
+
+        private void OnMagazineIn() => Play(_readout.Current.MagazineInClip);
 
         private void OnDryFire() => Play(_readout.Current.DryFireClip);
 

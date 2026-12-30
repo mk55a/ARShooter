@@ -8,7 +8,7 @@ namespace ARShooter.Weapons
 {
     /// <summary>
     /// Runs the held gun: reads the trigger, steps the Core <see cref="GunState"/>, resolves each shot from the
-    /// centre of the camera (where the crosshair is) and raises events. Shots are hitscan (instant along the
+    /// camera toward the crosshair and raises events. Recoil pushes the crosshair off the middle of the screen. Shots are hitscan (instant along the
     /// aim line); the streak you see is only an effect. Each gun keeps its own ammo when you switch.
     /// </summary>
     [DisallowMultipleComponent]
@@ -32,12 +32,17 @@ namespace ARShooter.Weapons
         [Tooltip("Optional: component that reads the tilt-to-reload move (TiltReloadInput). Empty = the gun reloads by itself on a timer.")]
         [SerializeField] private MonoBehaviour _tiltReload;
 
+        [Tooltip("Optional: component that runs aiming down the sight (GunAim). Empty = always from the hip.")]
+        [SerializeField] private MonoBehaviour _aim;
+
         private ITriggerInput _triggerInput;
+        private IGunAim _gunAim;
         private ITiltReloadInput _tilt;
         private IShotResolver _resolver;
         private IMuzzleSource _muzzle;
         private GunState[] _states;
         private readonly RecoilKick _recoil = new RecoilKick();
+        private readonly AimClimb _climb = new AimClimb();
         private int _index;
 
         public event Action<ShotInfo> Fired;
@@ -55,8 +60,10 @@ namespace ARShooter.Weapons
         public bool MagazineOut => _states[_index].MagazineOut;
         public bool IsReloading => _states[_index].IsReloading;
         public float ReloadProgress => _states[_index].ReloadProgress;
-        public float SpreadDegrees => _states[_index].CurrentSpreadDegrees;
+        public float SpreadDegrees => _states[_index].CurrentSpreadDegrees * (_gunAim != null ? _gunAim.SpreadScale : 1f);
         public float Recoil => _recoil.Amount;
+        public Quaternion AimTurn => _climb.Turn;
+        public Vector3 AimDirection => _aimCamera.transform.rotation * _climb.Turn * Vector3.forward;
 
         void Awake()
         {
@@ -64,6 +71,7 @@ namespace ARShooter.Weapons
             _resolver = _shotResolver as IShotResolver;
             _muzzle = _muzzleSource as IMuzzleSource;
             _tilt = _tiltReload as ITiltReloadInput;
+            _gunAim = _aim as IGunAim;
 
             if (_loadout == null || _loadout.Count == 0)
             {
@@ -101,6 +109,7 @@ namespace ARShooter.Weapons
             float dt = Time.deltaTime;
             WeaponDefinition weapon = Current;
             _recoil.Tick(weapon.RecoilRecoveryRate, dt);
+            _climb.Tick(weapon.ClimbRecoveryRate, dt);
 
             if (_tilt != null) ReloadByTilt();
 
@@ -158,13 +167,14 @@ namespace ARShooter.Weapons
             _index = index;
             _states[_index].ResetHandling(_triggerInput.IsHeld);
             _recoil.Reset();
+            _climb.Reset();
             WeaponChanged?.Invoke();
         }
 
         private void FireOne(WeaponDefinition weapon)
         {
             Transform cam = _aimCamera.transform;
-            Vector3 direction = ShotSpread.Apply(cam.forward, cam.up, _states[_index].CurrentSpreadDegrees,
+            Vector3 direction = ShotSpread.Apply(AimDirection, cam.up, SpreadDegrees,
                 UnityEngine.Random.value, UnityEngine.Random.value);
             var ray = new Ray(cam.position, direction);
 
@@ -178,7 +188,7 @@ namespace ARShooter.Weapons
                 kind = hit.Kind;
                 if (hit.Target != null && hit.Target.IsAlive)
                 {
-                    hit.Target.TakeDamage(weapon.Damage);
+                    hit.Target.TakeDamage(weapon.Damage, hit.Point, direction);
                 }
             }
             else
@@ -187,6 +197,7 @@ namespace ARShooter.Weapons
             }
 
             _recoil.AddShot(weapon.RecoilImpulse);
+            _climb.AddShot(weapon, _gunAim != null ? _gunAim.RecoilScale : 1f);
             Fired?.Invoke(new ShotInfo(weapon, _muzzle.MuzzlePosition, end, normal, kind));
         }
 
@@ -201,6 +212,7 @@ namespace ARShooter.Weapons
             _trigger = InterfaceField.Resolve<ITriggerInput>(_trigger);
             _shotResolver = InterfaceField.Resolve<IShotResolver>(_shotResolver);
             _tiltReload = InterfaceField.Resolve<ITiltReloadInput>(_tiltReload);
+            _aim = InterfaceField.Resolve<IGunAim>(_aim);
             _muzzleSource = InterfaceField.Resolve<IMuzzleSource>(_muzzleSource);
         }
     }

@@ -24,12 +24,16 @@ namespace ARShooter.UI
         private const string HiddenClass = "hidden";
         private const string HealthLostClass = "health-part--lost";
         private const string HealthJustLostClass = "health-part--just-lost";
+        private const string AimingClass = "aiming";
         private const int MaxCachedNumber = 999;
 
         private static readonly string[] Numbers = BuildNumbers();
 
         [Tooltip("The gun to show (GunController).")]
         [SerializeField] private MonoBehaviour _gun;
+
+        [Tooltip("Component that runs aiming down the sight (GunAim on Player).")]
+        [SerializeField] private MonoBehaviour _aim;
 
         [Tooltip("The AR camera, to turn the gun's spread angle into a crosshair size.")]
         [SerializeField] private Camera _aimCamera;
@@ -70,6 +74,7 @@ namespace ARShooter.UI
         [SerializeField] private string _outText = "You are out. Back in a moment";
 
         private IGunReadout _readout;
+        private IGunAim _gunAim;
         private IReadoutAnchor _anchor;
         private IPlayerHealth _playerHealth;
         private ISoloSession _solo;
@@ -81,6 +86,9 @@ namespace ARShooter.UI
         private Label _ammoMax;
         private VisualElement _ammoFill;
         private VisualElement _crosshair;
+        private VisualElement _aimPoint;
+        private Button _aimButton;
+        private SightIcon _aimIcon;
         private Label _status;
         private VisualElement _statusPlate;
         private Button _prompt;
@@ -95,6 +103,7 @@ namespace ARShooter.UI
         private int _shownMax = -1;
         private float _shownFill = -1f;
         private float _shownCrosshair = -1f;
+        private Vector2 _shownAimPoint;
         private float _shownHealth;
         private float _healthLeft;
         private float _hitBearing;
@@ -111,6 +120,8 @@ namespace ARShooter.UI
                 return;
             }
 
+            _gunAim = _aim as IGunAim;
+            if (_gunAim == null) { Fail("Aim needs a component that implements IGunAim (GunAim on Player)."); return; }
             _anchor = _readoutAnchor as IReadoutAnchor;
             _playerHealth = _health as IPlayerHealth;
             _solo = _session as ISoloSession;
@@ -130,6 +141,9 @@ namespace ARShooter.UI
             _ammoMax = root.Q<Label>("ammo-max");
             _ammoFill = root.Q("ammo-fill");
             _crosshair = root.Q("crosshair");
+            _aimPoint = root.Q("aim-point");
+            _aimButton = root.Q<Button>("aim");
+            _aimIcon = root.Q<SightIcon>("aim-icon");
             _status = root.Q<Label>("status");
             _statusPlate = root.Q("status-plate");
             _prompt = root.Q<Button>("prompt");
@@ -141,15 +155,18 @@ namespace ARShooter.UI
             _hit = root.Q<HitIndicator>("hit");
             if (_hud == null || _ammoPlate == null || _ammo == null || _ammoMax == null || _ammoFill == null || _crosshair == null
                 || _status == null || _statusPlate == null || _prompt == null || _promptText == null || _healthPlate == null
-                || _healthNumber == null || _healthParts == null || _hit == null || safe == null)
+                || _healthNumber == null || _healthParts == null || _hit == null || safe == null
+                || _aimPoint == null || _aimButton == null || _aimIcon == null)
             {
                 Fail("Hud.uxml is missing a named element (hud, ammo-plate, ammo, ammo-max, ammo-fill, crosshair, status, " +
-                     "status-plate, prompt, prompt-text, health-plate, health, health-parts, hit, safe). Assign UI/Hud/Hud.uxml.");
+                     "status-plate, prompt, prompt-text, health-plate, health, health-parts, hit, safe, aim-point, aim, aim-icon). Assign UI/Hud/Hud.uxml.");
                 return;
             }
 
             _shownHealth = _playerHealth.Max;
             _prompt.clicked += _commands.RequestReload;
+            // On touch, not on release: aiming has to react at once. TrickleDown, because Button keeps the event to itself.
+            _aimButton.RegisterCallback<PointerDownEvent>(OnAimPressed, TrickleDown.TrickleDown);
             _ammoPlate.clicked += _solo.ReturnToGuns;
             _solo.StepChanged += OnStepChanged;
             _playerHealth.Hit += OnHit;
@@ -163,6 +180,7 @@ namespace ARShooter.UI
         {
             if (_solo == null || _prompt == null) return;
             _prompt.clicked -= _commands.RequestReload;
+            _aimButton.UnregisterCallback<PointerDownEvent>(OnAimPressed, TrickleDown.TrickleDown);
             _ammoPlate.clicked -= _solo.ReturnToGuns;
             _solo.StepChanged -= OnStepChanged;
             _playerHealth.Hit -= OnHit;
@@ -170,6 +188,8 @@ namespace ARShooter.UI
         }
 
         private void OnStepChanged(SoloStep step) => _hud.EnableInClassList(HiddenClass, step != SoloStep.Fight);
+
+        private void OnAimPressed(PointerDownEvent press) => _gunAim.Toggle();
 
         private void OnHit(float bearing)
         {
@@ -234,6 +254,7 @@ namespace ARShooter.UI
                 _ammoFill.style.width = Length.Percent(fill * 100f);
             }
 
+            ShowAim();
             float size = CrosshairSize(_readout.SpreadDegrees);
             if (Mathf.Abs(size - _shownCrosshair) > 0.5f)
             {
@@ -251,6 +272,22 @@ namespace ARShooter.UI
                 _ammoPlate.style.left = Length.Percent(view.x * 100f);
                 _ammoPlate.style.top = Length.Percent((1f - view.y) * 100f);
             }
+        }
+
+        /// <summary>Moves the crosshair to where recoil has pushed the aim, and swaps it for the dot in the sight.</summary>
+        private void ShowAim()
+        {
+            Vector3 view = _aimCamera.WorldToViewportPoint(_aimCamera.transform.position + _readout.AimDirection);
+            var point = new Vector2((view.x - 0.5f) * 100f, (0.5f - view.y) * 100f);
+            if ((point - _shownAimPoint).sqrMagnitude > 0.0001f)
+            {
+                _shownAimPoint = point;
+                _aimPoint.style.translate = new Translate(Length.Percent(point.x), Length.Percent(point.y));
+            }
+
+            bool up = _gunAim.Amount > 0.5f;
+            _hud.EnableInClassList(AimingClass, up);
+            _aimIcon.Show(_gunAim.Wanted, _gunAim.Wanted && !up);
         }
 
         private string StatusNow()
@@ -309,8 +346,8 @@ namespace ARShooter.UI
         {
             float panelHeight = _document.rootVisualElement.layout.height;
             if (float.IsNaN(panelHeight) || panelHeight <= 0f) return _minCrosshairSize;
-            float halfFov = _aimCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
-            float edge = Mathf.Tan(spreadDegrees * Mathf.Deg2Rad) / Mathf.Tan(halfFov) * (panelHeight * 0.5f);
+            // On a phone AR replaces the projection with the real camera's, and fieldOfView does not follow it.
+            float edge = Mathf.Tan(spreadDegrees * Mathf.Deg2Rad) * _aimCamera.projectionMatrix.m11 * (panelHeight * 0.5f);
             return Mathf.Max(_minCrosshairSize, edge * 2f);
         }
 
@@ -333,6 +370,7 @@ namespace ARShooter.UI
         void OnValidate()
         {
             _gun = InterfaceField.Resolve<IGunReadout>(_gun);
+            _aim = InterfaceField.Resolve<IGunAim>(_aim);
             _readoutAnchor = InterfaceField.Resolve<IReadoutAnchor>(_readoutAnchor);
             _health = InterfaceField.Resolve<IPlayerHealth>(_health);
             _session = InterfaceField.Resolve<ISoloSession>(_session);

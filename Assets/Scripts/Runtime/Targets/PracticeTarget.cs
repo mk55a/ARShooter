@@ -13,13 +13,16 @@ namespace ARShooter.Targets
     /// front of the player, so it never appears inside a wall.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class PracticeTarget : MonoBehaviour, IDamageable
+    public sealed class PracticeTarget : MonoBehaviour, IDamageable, IHitSource
     {
         private const int PlaceAttempts = 10;
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
         [Tooltip("Toughness, rhythm and shot (Tuning/Targets/PracticeTarget).")]
         [SerializeField] private TargetTuning _tuning;
+
+        [Tooltip("How it reacts to a hit (Tuning/Targets/HitFeel).")]
+        [SerializeField] private HitFeelTuning _feel;
 
         [Header("Parts (inside the prefab)")]
         [Tooltip("The part that floats, holds the collider and turns to face the player.")]
@@ -37,7 +40,7 @@ namespace ARShooter.Targets
         [Tooltip("Resting glow colour.")]
         [SerializeField, ColorUsage(false, true)] private Color _glow = new Color(1.2f, 0.2f, 0.03f);
 
-        [Tooltip("Glow at the moment it fires, and for a blink when hit.")]
+        [Tooltip("Glow at the moment it fires.")]
         [SerializeField, ColorUsage(false, true)] private Color _glowBright = new Color(1.8f, 1f, 0.55f);
 
         [Header("Scene")]
@@ -56,8 +59,15 @@ namespace ARShooter.Targets
         private TargetCycle _cycle;
         private MaterialPropertyBlock _block;
         private Vector3 _home;
-        private float _hitBlink;
+        private readonly HitKnock _knock = new HitKnock();
+        private float _flash;
         private float _time;
+
+        /// <summary>A shot landed on it, including the one that breaks it.</summary>
+        public event Action<TargetHit> Struck;
+
+        /// <summary>It fired its own shot, from this point.</summary>
+        public event Action<Vector3> Fired;
 
         /// <summary>Broken by the player, at this point.</summary>
         public event Action<Vector3> Broken;
@@ -75,6 +85,7 @@ namespace ARShooter.Targets
             _playerTarget = _player as IBoltTarget;
             _surfaces = _room as ISurfaceProbe;
             if (_tuning == null) { Fail("Tuning is empty: assign Tuning/Targets/PracticeTarget."); return; }
+            if (_feel == null) { Fail("Feel is empty: assign Tuning/Targets/HitFeel."); return; }
             if (_body == null || _ring == null || _bolt == null) { Fail("Body, Ring and Bolt must be set (children in the prefab)."); return; }
             if (_playerTarget == null) { Fail("Player needs a component that implements IBoltTarget (PlayerHealth on Player)."); return; }
             if (_surfaces == null) { Fail("Room needs a component that implements ISurfaceProbe (ArShotResolver on Player)."); return; }
@@ -112,6 +123,7 @@ namespace ARShooter.Targets
                     return;
                 case TargetSignal.Fire:
                     _bolt.Launch(_body.position, _playerTarget, _surfaces, _tuning);
+                    Fired?.Invoke(_body.position);
                     break;
                 case TargetSignal.Leave:
                     GoAway();
@@ -121,14 +133,16 @@ namespace ARShooter.Targets
             if (_cycle.Phase != TargetPhase.Away) Animate(dt);
         }
 
-        public void TakeDamage(float amount)
+        public void TakeDamage(float amount, Vector3 point, Vector3 direction)
         {
             if (!IsAlive) return;
-            _hitBlink = 1f;
-            if (!_health.Damage(amount)) return;
+            _flash = 1f;
+            _knock.Add(direction, _feel.KnockDistance, _feel.KnockLimit);
+            bool broke = _health.Damage(amount);
             Vector3 where = _body.position;
-            GoAway();
-            Broken?.Invoke(where);
+            if (broke) GoAway();
+            Struck?.Invoke(new TargetHit(point, direction, _health.Fraction));
+            if (broke) Broken?.Invoke(where);
         }
 
         private void GoAway()
@@ -155,7 +169,8 @@ namespace ARShooter.Targets
                 if (_surfaces.TryFindSurface(new Ray(eye, toSpot / length), length + _tuning.Clearance, out _, out _, out _)) continue;
 
                 _home = spot;
-                _hitBlink = 0f;
+                _flash = 0f;
+                _knock.Reset();
                 _health.Restore();
                 _body.position = spot;
                 _body.localScale = Vector3.zero;
@@ -171,16 +186,28 @@ namespace ARShooter.Targets
             bool warning = _cycle.Phase == TargetPhase.Warning;
             float grown = _cycle.Phase == TargetPhase.Appearing ? _cycle.Progress : 1f;
             grown = 1f - (1f - grown) * (1f - grown);
-            _body.position = _home + Vector3.up * (Mathf.Sin(_time * 1.7f) * _tuning.Bob);
+            _knock.Tick(_feel.KnockReturnRate, dt);
+            _body.position = _home + Vector3.up * (Mathf.Sin(_time * 1.7f) * _tuning.Bob) + _knock.Offset;
             _body.localScale = Vector3.one * Mathf.Max(grown, 0.001f);
-            _body.rotation = Quaternion.LookRotation(_phone.position - _body.position);
+            _body.rotation = Tilt() * Quaternion.LookRotation(_phone.position - _body.position);
             _ring.Rotate(Vector3.forward, (warning ? _tuning.RingSpinWarning : _tuning.RingSpin) * dt, Space.Self);
 
-            _hitBlink *= Mathf.Exp(-14f * dt);
-            float bright = Mathf.Max(warning ? _cycle.Progress * _cycle.Progress : 0f, _hitBlink);
+            float bright = warning ? _cycle.Progress * _cycle.Progress : 0f;
+            Color glow = Color.Lerp(Color.Lerp(_glow, _glowBright, bright), _feel.Flash, _flash);
+            _flash *= Mathf.Exp(-_feel.FlashFadeRate * dt);
             // As a vector: a property block would otherwise convert the colour once more and turn the orange red.
-            _block.SetVector(EmissionColor, Color.Lerp(_glow, _glowBright, bright));
+            _block.SetVector(EmissionColor, glow);
             for (int i = 0; i < _glowing.Length; i++) _glowing[i].SetPropertyBlock(_block);
+        }
+
+        /// <summary>Leans the top away from the shot, as if it were hit above its middle.</summary>
+        private Quaternion Tilt()
+        {
+            Vector3 push = _knock.Offset;
+            float share = _feel.KnockLimit > 0f ? push.magnitude / _feel.KnockLimit : 0f;
+            return share > 0.001f
+                ? Quaternion.AngleAxis(share * _feel.KnockTilt, Vector3.Cross(Vector3.up, push))
+                : Quaternion.identity;
         }
 
         private void OnBlocked(Vector3 point, Vector3 normal) => ShotBlocked?.Invoke(point, normal);

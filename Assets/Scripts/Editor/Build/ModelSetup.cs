@@ -30,6 +30,7 @@ namespace ARShooter.EditorTools.Build
             Link(importer, "poly", "Gun_Grip", new Color(0.13f, 0.14f, 0.155f), 0f, 0.35f);
             Link(importer, "steel", "Gun_Steel", new Color(0.62f, 0.66f, 0.72f), 0.7f, 0.75f);
             Link(importer, "shell", "Gun_Shell", new Color(0.21f, 0.235f, 0.28f), 0.4f, 0.6f);
+            Link(importer, "plate", "Gun_Plate", new Color(0.7f, 0.75f, 0.8f), 0.1f, 0.6f);
             Link(importer, "hole", "Gun_Hole", new Color(0.02f, 0.02f, 0.025f), 0f, 0.1f);
             Link(importer, "glow", "Gun_Glow", Color.black, 0f, 0.5f, new Color(0.2f, 0.72f, 1.1f));
             Link(importer, "glass", "Gun_Glass", new Color(0.35f, 0.8f, 1f, 0.16f), 0f, 0.9f, null, true);

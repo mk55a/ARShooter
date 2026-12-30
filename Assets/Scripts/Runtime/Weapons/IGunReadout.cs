@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace ARShooter.Weapons
 {
@@ -27,6 +28,12 @@ namespace ARShooter.Weapons
 
         /// <summary>0..1 kick from recent shots (for the view model).</summary>
         float Recoil { get; }
+
+        /// <summary>Which way a shot goes right now, in the room. Recoil pushes it off the middle of the screen.</summary>
+        Vector3 AimDirection { get; }
+
+        /// <summary>The same push as a turn, seen from the camera (for the held gun).</summary>
+        Quaternion AimTurn { get; }
 
         event Action<ShotInfo> Fired;
         event Action ReloadStarted;

@@ -94,7 +94,7 @@ namespace ARShooter.Core.Scanning
         /// <param name="seconds">How long the phone has been tracking during this step.</param>
         private bool MayMoveOn(float progress, float seconds)
         {
-            // TODO(human): shape how forgiving the scan is. This version waits for all of a step or for the time limit.
+            // Shapes how forgiving the scan is: waits for all of a step or for the time limit.
             if (seconds < _settings.ShowAtLeast) return false;
             return progress >= 1f || seconds >= _settings.GiveUpAfter;
         }

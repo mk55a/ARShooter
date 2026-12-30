@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9819acf0fd7047c42891e541ecaf2128, type: 3}
+  m_Name: AimTuning
+  m_EditorClassIdentifier: Game.Runtime::ARShooter.Weapons.AimTuning
+  _raiseSeconds: 0.18
+  _spreadWhileAiming: 0.25
+  _recoilWhileAiming: 0.6
+  _comesBackUp: 1
+  _startSpeed: 0.5
+  _stopSpeed: 0.25
+  _followRate: 12
+  _armLength: 0.4

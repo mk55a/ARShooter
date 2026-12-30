@@ -2,6 +2,7 @@ using ARShooter.App;
 using ARShooter.Audio;
 using ARShooter.Controls;
 using ARShooter.Effects;
+using ARShooter.Haptics;
 using ARShooter.Player;
 using ARShooter.Scanning;
 using ARShooter.Session;
@@ -37,6 +38,9 @@ namespace ARShooter.EditorTools.Build
         /// </summary>
         private const float GunViewScale = 0.35f;
 
+        /// <summary>A shot and the target breaking play together, so each gets half: louder and the mix distorts.</summary>
+        private const float SoundVolume = 0.5f;
+
         [MenuItem("ARShooter/Build/Solo Scene")]
         public static void Build()
         {
@@ -61,10 +65,13 @@ namespace ARShooter.EditorTools.Build
             var playerTuning = AssetDatabase.LoadAssetAtPath<PlayerTuning>(ProjectPaths.PlayerTuning);
             var targetPrefab = AssetDatabase.LoadAssetAtPath<PracticeTarget>(ProjectPaths.TargetPrefab);
             var scanTuning = AssetDatabase.LoadAssetAtPath<ScanTuning>(ProjectPaths.ScanTuning);
+            var hitFeel = AssetDatabase.LoadAssetAtPath<HitFeelTuning>(ProjectPaths.HitFeel);
+            var aimTuning = AssetDatabase.LoadAssetAtPath<AimTuning>(ProjectPaths.AimTuning);
+            var reflection = AssetDatabase.LoadAssetAtPath<Cubemap>(ProjectPaths.StudioReflection);
             var coverPlane = AssetDatabase.LoadAssetAtPath<GameObject>(ProjectPaths.CoverPlanePrefab);
             if (loadout == null || profile == null || fxMaterial == null || panel == null || uxml == null
                 || menuUxml == null || tiltTuning == null || playerTuning == null || targetPrefab == null || coverPlane == null
-                || scanTuning == null)
+                || scanTuning == null || hitFeel == null || aimTuning == null || reflection == null)
             {
                 Debug.LogError("[SoloSceneBuilder] Missing assets; check the errors above.");
                 return;
@@ -100,6 +107,10 @@ namespace ARShooter.EditorTools.Build
             light.shadows = LightShadows.None;
             light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
+            // Metal looks flat with nothing to reflect, so it gets a soft studio instead of the empty AR scene.
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+            RenderSettings.customReflectionTexture = reflection;
+
             // --- Player: gun logic, trigger, hit test, sound.
             var player = new GameObject("Player");
             var gun = player.AddComponent<GunController>();
@@ -108,9 +119,13 @@ namespace ARShooter.EditorTools.Build
             var audioSource = player.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
             audioSource.spatialBlend = 0f;
+            audioSource.volume = SoundVolume;
             var tilt = player.AddComponent<TiltReloadInput>();
             var health = player.AddComponent<PlayerHealth>();
             var gunAudio = player.AddComponent<GunAudio>();
+            var aim = player.AddComponent<GunAim>();
+            var aimKey = player.AddComponent<AimKeyInput>();
+            var haptics = player.AddComponent<GunHaptics>();
 
             // --- Gun Rig: child of the AR camera, holds every gun model.
             var rig = new GameObject("Gun Rig");
@@ -143,6 +158,10 @@ namespace ARShooter.EditorTools.Build
                 ParticleSystemRenderMode.Stretch, 0.011f, new Color(1f, 0.48f, 0.18f), 0.6f, 0.02f, true);
             var targetEffects = targetEffectsRoot.AddComponent<TargetEffects>();
 
+            var targetAudio = new GameObject("Target Sounds").AddComponent<TargetAudio>();
+            AudioSource hitSource = MakeWorldSource(targetAudio.transform, "Hits");
+            AudioSource voiceSource = MakeWorldSource(targetAudio.transform, "Voice");
+
             // --- Dots on what the phone is following, during the scan.
             ParticleSystem dotSystem = MakeFx(new GameObject("Scan Effects"), "Landmark Dots", fxMaterial, 512,
                 ParticleSystemRenderMode.Billboard, 0.02f, Color.white, 0f, 0f, false);
@@ -155,6 +174,7 @@ namespace ARShooter.EditorTools.Build
             document.panelSettings = panel;
             document.visualTreeAsset = uxml;
             var hud = hudObject.AddComponent<HudView>();
+            var hitMarker = hudObject.AddComponent<HitMarkerView>();
             hudObject.SetActive(true);
 
             var menuObject = new GameObject("Menu");
@@ -179,6 +199,14 @@ namespace ARShooter.EditorTools.Build
             EditorUtil.Set(gun, "_trigger", trigger);
             EditorUtil.Set(gun, "_shotResolver", resolver);
             EditorUtil.Set(gun, "_muzzleSource", viewModel);
+            EditorUtil.Set(gun, "_aim", aim);
+            EditorUtil.Set(aim, "_gun", gun);
+            EditorUtil.Set(aim, "_phone", arCamera.transform);
+            EditorUtil.Set(aim, "_tuning", aimTuning);
+            EditorUtil.Set(aimKey, "_aim", aim);
+            EditorUtil.Set(haptics, "_gun", gun);
+            EditorUtil.Set(viewModel, "_aim", aim);
+            EditorUtil.Set(hud, "_aim", aim);
             EditorUtil.Set(trigger, "_pointerBlocker", hud);
             EditorUtil.Set(resolver, "_raycastManager", raycastManager);
             EditorUtil.Set(gunAudio, "_gun", gun);
@@ -205,6 +233,13 @@ namespace ARShooter.EditorTools.Build
             EditorUtil.Set(target, "_phone", arCamera.transform);
             EditorUtil.Set(targetEffects, "_target", target);
             EditorUtil.Set(targetEffects, "_sparks", targetSparks);
+            EditorUtil.Set(targetEffects, "_feel", hitFeel);
+            EditorUtil.Set(targetAudio, "_target", target);
+            EditorUtil.Set(targetAudio, "_feel", hitFeel);
+            EditorUtil.Set(targetAudio, "_hits", hitSource);
+            EditorUtil.Set(targetAudio, "_voice", voiceSource);
+            EditorUtil.Set(hitMarker, "_target", target);
+            EditorUtil.Set(hitMarker, "_feel", hitFeel);
             EditorUtil.Set(session, "_gun", gun);
             EditorUtil.Set(session, "_gunRig", rig);
             EditorUtil.Set(session, "_target", target);
@@ -252,6 +287,20 @@ namespace ARShooter.EditorTools.Build
 
             Debug.LogError($"[SoloSceneBuilder] No gun model prefab for weapon '{weapon.name}'.");
             return null;
+        }
+
+        /// <summary>A sound that comes from a place in the room, but stays loud across it so a hit is never missed.</summary>
+        private static AudioSource MakeWorldSource(Transform parent, string name)
+        {
+            var source = new GameObject(name).AddComponent<AudioSource>();
+            source.transform.SetParent(parent, false);
+            source.playOnAwake = false;
+            source.volume = SoundVolume;
+            source.spatialBlend = 0.7f;
+            source.dopplerLevel = 0f;   // the source jumps to each hit; doppler would bend the pitch
+            source.minDistance = 3f;
+            source.maxDistance = 20f;
+            return source;
         }
 
         /// <summary>

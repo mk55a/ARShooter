@@ -7,8 +7,8 @@ namespace ARShooter.View
     public sealed class ViewModelProfile : ScriptableObject
     {
         [Header("Rest pose (relative to the camera, metres)")]
-        [Tooltip("Where the gun rests. x = right, y = up, z = forward. Centre-bottom of the screen by default.")]
-        [SerializeField] private Vector3 _restPosition = new Vector3(0f, -0.09f, 0.26f);
+        [Tooltip("Where the gun rests. x = right, y = up, z = forward. Low and a little right by default, so it does not hide the target.")]
+        [SerializeField] private Vector3 _restPosition = new Vector3(0.05f, -0.135f, 0.27f);
 
         [Header("Sway")]
         [Tooltip("How far the gun lags behind when you turn the phone, in metres per radian of turn.")]
@@ -44,6 +44,32 @@ namespace ARShooter.View
         [Tooltip("How far below the rest pose a new gun starts, in metres.")]
         [SerializeField, Min(0f)] private float _raiseDrop = 0.12f;
 
+        [Header("Aiming down the sight")]
+        [Tooltip("Distance from your eye to the sight while aiming, in metres. Smaller = the sight looks bigger.")]
+        [SerializeField, Min(0.05f)] private float _sightDistance = 0.22f;
+
+        [Tooltip("How much of the kick you still see while aiming. Too much hides the target behind the gun.")]
+        [SerializeField, Range(0f, 1f)] private float _kickWhileAiming = 0.45f;
+
+        [Tooltip("How much of the lag behind the phone is left while aiming.")]
+        [SerializeField, Range(0f, 1f)] private float _swayWhileAiming = 0.15f;
+
+        [Header("Shot")]
+        [Tooltip("Seconds the slide takes to close again after a shot.")]
+        [SerializeField, Min(0.01f)] private float _slideSeconds = 0.09f;
+
+        [Tooltip("How far the gun rolls to a side with the kick, in degrees. The side changes with every shot.")]
+        [SerializeField, Min(0f)] private float _kickRollDegrees = 3.5f;
+
+        [Tooltip("How much brighter the gun's lights get with a full kick. 2 = three times as bright as at rest.")]
+        [SerializeField, Min(0f)] private float _glowFlare = 2f;
+
+        public float SightDistance => _sightDistance;
+        public float KickWhileAiming => _kickWhileAiming;
+        public float SwayWhileAiming => _swayWhileAiming;
+        public float SlideSeconds => _slideSeconds;
+        public float KickRollDegrees => _kickRollDegrees;
+        public float GlowFlare => _glowFlare;
         public Vector3 RestPosition => _restPosition;
         public float SwayAmount => _swayAmount;
         public float MaxSway => _maxSway;

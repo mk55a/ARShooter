@@ -37,6 +37,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: plate
+    second: {fileID: 2100000, guid: b5530e796eadbaf489bcdaaab568f184, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: poly
     second: {fileID: 2100000, guid: bdb51da305fcc18438e4d9541dd51edd, type: 2}
   - first:

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f34739c095d50d243a0488d1497b94ed, type: 3}
   m_Name: ViewModelProfile
   m_EditorClassIdentifier: Game.Runtime::ARShooter.View.ViewModelProfile
-  _restPosition: {x: 0, y: -0.09, z: 0.26}
+  _restPosition: {x: 0.05, y: -0.135, z: 0.27}
   _swayAmount: 0.03
   _maxSway: 0.02
   _swayFollowRate: 10

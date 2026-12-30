@@ -1,8 +1,9 @@
+using ARShooter.Core.Targets;
 using UnityEngine;
 
 namespace ARShooter.Targets
 {
-    /// <summary>Orange sparks when the target breaks or its shot hits the player's furniture. One shared particle system.</summary>
+    /// <summary>Orange sparks when a shot lands on the target, when it breaks, and when its shot hits the player's furniture. One shared particle system.</summary>
     [DisallowMultipleComponent]
     public sealed class TargetEffects : MonoBehaviour
     {
@@ -11,6 +12,9 @@ namespace ARShooter.Targets
 
         [Tooltip("Stretched-billboard particle system (world space, emission off).")]
         [SerializeField] private ParticleSystem _sparks;
+
+        [Tooltip("How many sparks a hit makes (Tuning/Targets/HitFeel).")]
+        [SerializeField] private HitFeelTuning _feel;
 
         [SerializeField, Min(0)] private int _breakSparks = 70;
         [SerializeField, Min(0)] private int _blockSparks = 16;
@@ -23,14 +27,15 @@ namespace ARShooter.Targets
 
         void Awake()
         {
-            if (_target != null && _sparks != null) return;
-            Debug.LogError($"{nameof(TargetEffects)}: Target and Sparks must both be set.", this);
+            if (_target != null && _sparks != null && _feel != null) return;
+            Debug.LogError($"{nameof(TargetEffects)}: Target, Sparks and Feel (Tuning/Targets/HitFeel) must all be set.", this);
             enabled = false;
         }
 
         void OnEnable()
         {
             if (_target == null) return;
+            _target.Struck += OnStruck;
             _target.Broken += OnBroken;
             _target.ShotBlocked += OnBlocked;
         }
@@ -38,9 +43,13 @@ namespace ARShooter.Targets
         void OnDisable()
         {
             if (_target == null) return;
+            _target.Struck -= OnStruck;
             _target.Broken -= OnBroken;
             _target.ShotBlocked -= OnBlocked;
         }
+
+        // Back toward the player, so they fly out from the front of the target and not through it.
+        private void OnStruck(TargetHit hit) => Burst(hit.Point, -hit.Direction, _feel.HitSparks);
 
         private void OnBroken(Vector3 point) => Burst(point, Vector3.zero, _breakSparks);
 

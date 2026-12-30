@@ -53,6 +53,7 @@ namespace ARShooter.EditorTools.Build
                 Num(so, "_recoilKickBack", 0.025f);
                 Num(so, "_recoilClimbDegrees", 8f);
                 Num(so, "_muzzleFlashSize", 0.05f);
+                PistolRecoil(so);
                 Int(so, "_impactSparks", 8);
             });
 
@@ -63,9 +64,14 @@ namespace ARShooter.EditorTools.Build
             }
 
             EditorUtil.LoadOrCreate<ViewModelProfile>(ProjectPaths.ViewModelProfile);
+            EditorUtil.LoadOrCreate<AimTuning>(ProjectPaths.AimTuning);
+            StudioReflection.Build();
 
             Describe(rifle, "Hold to keep firing", ProjectPaths.RiflePicture);
             Describe(pistol, "One tap, one shot. Hits twice as hard", ProjectPaths.PistolPicture);
+
+            GiveSounds(rifle, "Gun_Rifle_Fire");
+            GiveSounds(pistol, "Gun_Pistol_Fire");
 
             if (NeedsModel(ProjectPaths.RiflePrefab))
             {
@@ -78,6 +84,9 @@ namespace ARShooter.EditorTools.Build
                 BuildGun("Gun_Pistol", ProjectPaths.PistolMesh, pistol, new Vector3(0f, 0.012f, 0.131f),
                     new Vector3(-0.016f, 0.004f, 0f), ProjectPaths.PistolPrefab);
             }
+
+            AddMovingParts(ProjectPaths.RiflePrefab, ProjectPaths.RifleMesh, new Vector3(0f, 0.095f, -0.04f), new Vector3(0f, 0f, -0.034f));
+            AddMovingParts(ProjectPaths.PistolPrefab, ProjectPaths.PistolMesh, new Vector3(0f, 0.0375f, -0.086f), new Vector3(0f, 0f, -0.024f));
 
             AssetDatabase.SaveAssets();
             Debug.Log("[WeaponAssetsBuilder] Weapons, loadout, view model profile and gun models are ready.");
@@ -103,6 +112,15 @@ namespace ARShooter.EditorTools.Build
             SerializedProperty texture = so.FindProperty("_picture");
             if (texture.objectReferenceValue == null) texture.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(picture);
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Fills the empty sound slots; a clip you chose yourself stays.</summary>
+        private static void GiveSounds(WeaponDefinition weapon, string fire)
+        {
+            EditorUtil.SetIfEmpty(weapon, "_fireClip", EditorUtil.LoadSound(fire));
+            EditorUtil.SetIfEmpty(weapon, "_reloadClip", EditorUtil.LoadSound("Gun_Magazine_Out"));
+            EditorUtil.SetIfEmpty(weapon, "_magazineInClip", EditorUtil.LoadSound("Gun_Magazine_In"));
+            EditorUtil.SetIfEmpty(weapon, "_dryFireClip", EditorUtil.LoadSound("Gun_Empty"));
         }
 
         /// <summary>True if there is no prefab yet, or it is still one of the first version's box guns.</summary>
@@ -141,6 +159,47 @@ namespace ARShooter.EditorTools.Build
             ProjectPaths.EnsureFolderFor(prefabPath);
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             Object.DestroyImmediate(root);
+        }
+
+        private static void PistolRecoil(SerializedObject so)
+        {
+            Num(so, "_climbPerShotDegrees", 2.4f);
+            Num(so, "_driftPerShotDegrees", 0.5f);
+            Num(so, "_climbRecoveryRate", 7f);
+            Int(so, "_buzzMilliseconds", 24);
+            Num(so, "_buzzStrength", 0.85f);
+        }
+
+        /// <summary>
+        /// Gives a gun prefab its sight marker, moving slide and glow, once. A prefab that has a sight already is
+        /// left alone, so a marker you moved stays where you put it.
+        /// </summary>
+        private static void AddMovingParts(string prefabPath, string meshPath, Vector3 sight, Vector3 slideTravel)
+        {
+            ModelSetup.SetUpModel(meshPath);
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            var gun = root.GetComponent<GunModel>();
+            Transform pose = root.transform.Find("Pose");
+            if (gun != null && pose != null && pose.Find("Sight") == null)
+            {
+                Transform slide = null;
+                foreach (Transform part in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (part.name == "Slide") slide = part;
+                }
+
+                if (slide == null) Debug.LogError($"[WeaponAssetsBuilder] {meshPath} has no part called Slide.");
+                EditorUtil.Set(gun, "_sight", Marker(pose, "Sight", sight));
+                EditorUtil.Set(gun, "_slide", slide);
+                EditorUtil.Set(gun, "_glow", AssetDatabase.LoadAssetAtPath<Material>(ProjectPaths.GunGlowMaterial));
+                var so = new SerializedObject(gun);
+                so.FindProperty("_slideTravel").vector3Value = slideTravel;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                ModelSetup.NoShadows(root);
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            }
+
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         private static Transform Marker(Transform parent, string name, Vector3 position)

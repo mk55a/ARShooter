@@ -15,6 +15,10 @@ namespace ARShooter.EditorTools
         public const string Loadout = "Assets/Tuning/Weapons/Loadout.asset";
         public const string ViewModelProfile = "Assets/Tuning/ViewModelProfile.asset";
 
+        public const string AimTuning = "Assets/Tuning/AimTuning.asset";
+        public const string StudioReflection = "Assets/Art/Lighting/Studio_Reflection.cubemap";
+        public const string GunGlowMaterial = "Assets/Art/Materials/Gun_Glow.mat";
+
         public const string GunBodyMaterial = "Assets/Art/Materials/Gun_Body.mat";
         public const string GunDarkMaterial = "Assets/Art/Materials/Gun_Dark.mat";
         public const string GunAccentMaterial = "Assets/Art/Materials/Gun_Accent.mat";
@@ -39,6 +43,8 @@ namespace ARShooter.EditorTools
         public const string CoverPlanePrefab = "Assets/Prefabs/World/CoverPlane.prefab";
         public const string TiltReloadTuning = "Assets/Tuning/TiltReloadTuning.asset";
         public const string TargetTuning = "Assets/Tuning/Targets/PracticeTarget.asset";
+        public const string HitFeel = "Assets/Tuning/Targets/HitFeel.asset";
+        public const string AudioFolder = "Assets/Audio";
         public const string PlayerTuning = "Assets/Tuning/PlayerTuning.asset";
         public const string ScanTuning = "Assets/Tuning/ScanTuning.asset";
         public const string MenuUxml = "Assets/UI/Menu/SoloMenu.uxml";

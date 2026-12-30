@@ -26,8 +26,20 @@ namespace ARShooter.EditorTools.Build
             ModelSetup.SetUpPictures();
             var tuning = EditorUtil.LoadOrCreate<TargetTuning>(ProjectPaths.TargetTuning);
             if (AssetDatabase.LoadAssetAtPath<GameObject>(ProjectPaths.TargetPrefab) == null) BuildTarget(tuning);
+            LinkHitFeel();
             if (AssetDatabase.LoadAssetAtPath<GameObject>(ProjectPaths.CoverPlanePrefab) == null) BuildCoverPlane();
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Makes the hit feel asset, and gives it to a target prefab that does not have one yet.</summary>
+        private static void LinkHitFeel()
+        {
+            var feel = EditorUtil.LoadOrCreate<HitFeelTuning>(ProjectPaths.HitFeel);
+            EditorUtil.SetIfEmpty(feel, "_hitClip", EditorUtil.LoadSound("Target_Hit"));
+            EditorUtil.SetIfEmpty(feel, "_breakClip", EditorUtil.LoadSound("Target_Break"));
+            EditorUtil.SetIfEmpty(feel, "_targetFireClip", EditorUtil.LoadSound("Target_Fire"));
+            var target = AssetDatabase.LoadAssetAtPath<PracticeTarget>(ProjectPaths.TargetPrefab);
+            if (target != null) EditorUtil.SetIfEmpty(target, "_feel", feel);
         }
 
         private static void BuildTarget(TargetTuning tuning)

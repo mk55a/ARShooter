@@ -20,6 +20,27 @@
 .cross--left   { width: 18px; height: 6px;  top: 50%;  left: 0;   translate: -100% -50%; }
 .cross--right  { width: 18px; height: 6px;  top: 50%;  right: 0;  translate: 100% -50%; }
 
+/* Through the sight: the ticks make way for a dot that marks the exact spot */
+.crosshair, .reticle { transition-property: opacity; transition-duration: 0.08s; }
+
+.reticle {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 92px; height: 92px;
+    translate: -50% -50%;
+    opacity: 0;
+}
+
+.aiming .crosshair { opacity: 0; }
+.aiming .reticle { opacity: 1; }
+
+/* Sight button: under the left thumb, so the right thumb can keep shooting */
+.aim-button {
+    position: absolute;
+    left: 72px; bottom: 120px;
+    width: 176px; height: 176px;
+}
+
 /* Ammo: its bottom right end is the point on the gun it is attached to */
 .ammo-plate {
     position: absolute;

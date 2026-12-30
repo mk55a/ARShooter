@@ -5,7 +5,8 @@ namespace ARShooter.View
 {
     /// <summary>
     /// Shows the held gun in front of the camera and moves it: kick and muzzle climb on each shot, a lag
-    /// ("sway") when you turn the phone, a dip and tilt while reloading, and a raise when you switch guns. All
+    /// ("sway") when you turn the phone, a dip and tilt while reloading, a raise when you switch guns, and up to the
+    /// eye when you aim. Recoil turns the whole gun around the eye, so it keeps pointing where the shots go. All
     /// gun models are children made in the Editor; switching just turns the right one on.
     /// Sits on the "Gun Rig", a child of the AR camera.
     /// </summary>
@@ -18,11 +19,18 @@ namespace ARShooter.View
         [Tooltip("The gun to show (GunController).")]
         [SerializeField] private MonoBehaviour _gun;
 
+        [Tooltip("Optional: component that runs aiming down the sight (GunAim). Empty = the gun stays at the hip.")]
+        [SerializeField] private MonoBehaviour _aim;
+
         [Tooltip("Every gun model under this rig, one per weapon in the loadout.")]
         [SerializeField] private GunModel[] _models = new GunModel[0];
 
         private IGunReadout _readout;
+        private IGunAim _gunAim;
         private GunModel _active;
+        private Pose _aimPose = Pose.identity;
+        private float _slide;
+        private float _rollSide = 1f;
         private Quaternion _lastCameraRotation;
         private Vector3 _sway;
         private float _raiseTimer;
@@ -35,6 +43,7 @@ namespace ARShooter.View
         void Awake()
         {
             _readout = _gun as IGunReadout;
+            _gunAim = _aim as IGunAim;
             if (_profile == null) { Fail("Profile is empty: assign Tuning/ViewModelProfile."); return; }
             if (_readout == null) { Fail("Gun needs a component that implements IGunReadout (GunController)."); return; }
             if (transform.parent == null) { Fail("Gun Rig must be a child of the AR camera."); return; }
@@ -45,6 +54,7 @@ namespace ARShooter.View
         {
             if (_readout == null) return;
             _readout.WeaponChanged += OnWeaponChanged;
+            _readout.Fired += OnFired;
             // The gun may have been chosen while this was hidden, so catch up.
             _lastCameraRotation = transform.parent.rotation;
             OnWeaponChanged();
@@ -52,7 +62,15 @@ namespace ARShooter.View
 
         void OnDisable()
         {
-            if (_readout != null) _readout.WeaponChanged -= OnWeaponChanged;
+            if (_readout == null) return;
+            _readout.WeaponChanged -= OnWeaponChanged;
+            _readout.Fired -= OnFired;
+        }
+
+        private void OnFired(ShotInfo shot)
+        {
+            _slide = 1f;
+            _rollSide = -_rollSide;
         }
 
         /// <summary>
@@ -82,6 +100,8 @@ namespace ARShooter.View
                                "under the Gun Rig and list it in Models.", this);
             }
 
+            if (_active != null) _aimPose = _active.AimPose(_profile.SightDistance);
+            _slide = 0f;
             _raiseTimer = _profile.RaiseSeconds;
         }
 
@@ -114,19 +134,33 @@ namespace ARShooter.View
 
             // Tilt reload: turn the gun on its side and let the magazine hang below, until the phone comes up again.
             _out = Mathf.Lerp(_readout.MagazineOut ? 1f : 0f, _out, Mathf.Exp(-_profile.MagazineOutRate * dt));
-            if (_active != null) _active.ShowMagazine(_out);
-
             float kick = _readout.Recoil;
-            Vector3 position = _profile.RestPosition + _sway + _profile.MagazineOutOffset * _out
+
+            // The slide jumps back with the shot and closes again; on an empty magazine it stays open.
+            bool empty = _readout.IsReady && _readout.Rounds == 0;
+            _slide = empty ? 1f : Mathf.MoveTowards(_slide, 0f, dt / _profile.SlideSeconds);
+            if (_active != null)
+            {
+                _active.ShowMagazine(_out);
+                _active.ShowSlide(_slide);
+                _active.ShowGlow(1f + _profile.GlowFlare * kick);
+            }
+
+            float aim = _gunAim != null ? _gunAim.Amount : 0f;
+            kick *= Mathf.Lerp(1f, _profile.KickWhileAiming, aim);
+            Vector3 position = Vector3.Lerp(_profile.RestPosition, _aimPose.position, aim)
+                + _sway * Mathf.Lerp(1f, _profile.SwayWhileAiming, aim) + _profile.MagazineOutOffset * _out
                 + Vector3.back * (weapon.RecoilKickBack * kick)
                 + Vector3.down * (_profile.ReloadDrop * reloadHump + _profile.RaiseDrop * lowered);
             Quaternion rotation = Quaternion.Euler(
                 -weapon.RecoilClimbDegrees * kick + _profile.ReloadTiltDegrees * 0.4f * reloadHump,
                 0f,
-                _profile.ReloadTiltDegrees * reloadHump)
-                * Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(_profile.MagazineOutTurn), _out);
+                _profile.ReloadTiltDegrees * reloadHump + _profile.KickRollDegrees * _rollSide * kick)
+                * Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(_profile.MagazineOutTurn), _out)
+                * Quaternion.Slerp(Quaternion.identity, _aimPose.rotation, aim);
 
-            transform.SetLocalPositionAndRotation(position, rotation);
+            Quaternion climb = _readout.AimTurn;
+            transform.SetLocalPositionAndRotation(climb * position, climb * rotation);
         }
 
         private void Fail(string message)
@@ -135,6 +169,10 @@ namespace ARShooter.View
             enabled = false;
         }
 
-        void OnValidate() => _gun = InterfaceField.Resolve<IGunReadout>(_gun);
+        void OnValidate()
+        {
+            _gun = InterfaceField.Resolve<IGunReadout>(_gun);
+            _aim = InterfaceField.Resolve<IGunAim>(_aim);
+        }
     }
 }

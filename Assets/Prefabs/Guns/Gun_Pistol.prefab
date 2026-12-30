@@ -31,6 +31,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6399593194880955681}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1417808839304441923
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4144058045856507155}
+  m_Layer: 0
+  m_Name: Sight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4144058045856507155
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1417808839304441923}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.0375, z: -0.086}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6399593194880955681}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1801840777852832502
 GameObject:
   m_ObjectHideFlags: 0
@@ -63,6 +94,7 @@ Transform:
   - {fileID: 447903274272279816}
   - {fileID: 6569338322654795199}
   - {fileID: 6351429036944242520}
+  - {fileID: 4144058045856507155}
   m_Father: {fileID: 310970219638931429}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7182784688121504653
@@ -115,6 +147,10 @@ MonoBehaviour:
   _magazine: {fileID: 4964182628688090027}
   _readoutAnchor: {fileID: 6351429036944242520}
   _magazineDrop: {x: 0, y: -0.075, z: 0.004}
+  _slide: {fileID: 4051516520687230530}
+  _slideTravel: {x: 0, y: 0, z: -0.024}
+  _sight: {fileID: 4144058045856507155}
+  _glow: {fileID: 2100000, guid: dc1a88dec9f997b45b58c97d3085db3a, type: 2}
 --- !u!1 &7713568519275433490
 GameObject:
   m_ObjectHideFlags: 0
@@ -202,6 +238,14 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -1967758284531576944, guid: 6b94762fca61ac0478843b634564fb85, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -1967758284531576944, guid: 6b94762fca61ac0478843b634564fb85, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 6b94762fca61ac0478843b634564fb85, type: 3}
       propertyPath: m_Name
       value: Gun_Pistol
@@ -222,6 +266,11 @@ PrefabInstance:
 --- !u!4 &447903274272279816 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6b94762fca61ac0478843b634564fb85, type: 3}
+  m_PrefabInstance: {fileID: 125534381527182051}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4051516520687230530 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -5078903600777333599, guid: 6b94762fca61ac0478843b634564fb85, type: 3}
   m_PrefabInstance: {fileID: 125534381527182051}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &4964182628688090027 stripped

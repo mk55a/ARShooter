@@ -33,13 +33,14 @@ def save(objs,path):
     for o in objs:o.select_set(True)
     bpy.ops.export_scene.fbx(filepath=path,use_selection=True,object_types={'MESH'},apply_unit_scale=True,apply_scale_options='FBX_SCALE_ALL',axis_forward='-Z',axis_up='Y',bake_space_transform=True,mesh_smooth_type='OFF',add_leaf_bones=False,bake_anim=False,path_mode='STRIP')
 s=reset(); g=gun.rifle(gun.mats()); bpy.context.view_layer.update()
-ism=lambda o:o.name.split('.')[0] in('mag','magw','mr')
-b=bake([o for o in g.children if not ism(o)],'Body'); m=bake([o for o in g.children if ism(o)],'Magazine'); save([b,m],OUT+'/Gun_Rifle.fbx')
+def parts(g,groups):
+    # groups: part name -> the pieces that move with it. Everything else is the Body.
+    kids=list(g.children); base=lambda o:o.name.split('.')[0]; moving=[n for names in groups.values() for n in names]
+    return [bake([o for o in kids if base(o) not in moving],'Body')]+[bake([o for o in kids if base(o) in names],part) for part,names in groups.items()]
+save(parts(g,dict(Magazine=('mag','magw','mr'),Slide=('boltc','boltr','boltg','bolth'))),OUT+'/Gun_Rifle.fbx')
 s=reset(); g=gun.pistol(gun.mats()); bpy.context.view_layer.update()
-ism=lambda o:o.name.split('.')[0]=='base'
 prof('pmag',[(-.080,-.06),(-.110,-.126),(-.064,-.126),(-.044,-.06)],.020,D.materials['metal'],.002,parent=g); prof('pmagw',[(-.074,-.07),(-.094,-.118),(-.084,-.118),(-.066,-.07)],.0206,D.materials['glow'],0,parent=g); bpy.context.view_layer.update()
-ism=lambda o:o.name.split('.')[0] in('base','pmag','pmagw')
-b=bake([o for o in g.children if not ism(o)],'Body'); m=bake([o for o in g.children if ism(o)],'Magazine'); save([b,m],OUT+'/Gun_Pistol.fbx')
+save(parts(g,dict(Magazine=('base','pmag','pmagw'),Slide=('slide','gr','splate','fs','fsg','rsb','rs','rsg','topl'))),OUT+'/Gun_Pistol.fbx')
 s=reset(); om=mat('enemy_glow',(1,.23,.02),0,.4,5); sl=mat('enemy_dark',(.03,.02,.018),.7,.3)
 core=[box('tslab',(0,0,0),(.30,.022,.155),sl,.018,seg=2),tube('ti',[(px,-.014,pz) for px,pz in((-.125,-.062),(.125,-.062),(.125,.062),(-.125,.062))],.003,om,None,True,True),cyl('tc',(0,-.014,0),.022,.006,om)]
 ring=[tube('tr',[(r*math.cos(i/64*6.2832),0,r*math.sin(i/64*6.2832)) for i in range(64)],w,om,None,True,True) for r,w in((.235,.0065),(.27,.0025))]
